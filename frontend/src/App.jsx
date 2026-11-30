@@ -32,36 +32,36 @@ const projetsInitiaux = [
 const competences = [
   {
     titre: "Réseaux informatiques",
-    description: "Configuration réseau, TCP/IP, routage et commutation.",
+    description: "Conception et configuration des réseaux informatiques, adressage IP, protocoles TCP/IP, routage et commutation.",
   },
   {
     titre: "Windows Server",
-    description: "Active Directory, DNS, DHCP et gestion des utilisateurs.",
+    description: "Administration de Windows Server, gestion des utilisateurs avec Active Directory, configuration des services DNS et DHCP.",
   },
   {
     titre: "Linux",
-    description: "Installation, administration et gestion des services.",
+    description: "Installation et administration des systèmes Linux, gestion des utilisateurs, des permissions et des services système.",
   },
   {
     titre: "Cybersécurité",
-    description: "Sécurité des systèmes, contrôle d'accès et protection réseau.",
+    description: "Sécurisation des systèmes informatiques, gestion des accès et protection des infrastructures réseau.",
   },
   {
     titre: "Virtualisation",
-    description: "Création et gestion des machines virtuelles.",
+    description: "Création, configuration et administration de machines virtuelles pour les environnements informatiques.",
   },
   {
     titre: "Maintenance informatique",
-    description: "Diagnostic, dépannage et maintenance des équipements.",
+    description: "Diagnostic des pannes, dépannage matériel et logiciel et maintenance des équipements informatiques.",
   },
 
 {
   titre: "Développement d'applications",
-  description: "Conception et réalisation d'applications informatiques adaptées aux besoins des utilisateurs.",
+  description: "Analyse des besoins, conception et développement d'applications informatiques adaptées aux utilisateurs.",
 },
 {
   titre: "Développement web",
-  description: "Création de sites web et conception d'interfaces modernes et fonctionnelles.",
+  description: "Développement de sites web, intégration front-end et création d'interfaces modernes, accessibles et fonctionnelles.",
 },
 ];
 
@@ -251,12 +251,12 @@ const envoyerContact = async (event) => {
     <h2>Administrateur Réseaux et Systèmes</h2>
 
     <p className="hero-description">
-      Étudiant en L2 Informatique de Gestion (IG) à l'ENI
-      de Fianarantsoa, passionné par les réseaux informatiques,
-      les systèmes, la virtualisation et la cybersécurité.
-      Je développe mes compétences dans la conception,
-      l'administration et la maintenance des infrastructures
-      informatiques.
+      Étudiant en deuxième année (L2) Informatique de Gestion
+      à l'École Nationale d'Informatique (ENI) de l'Université
+      de Fianarantsoa, je développe mes compétences en
+      administration des réseaux et des systèmes informatiques,
+      réseaux TCP/IP, Windows Server, Linux, virtualisation,
+      maintenance informatique et cybersécurité.
     </p>
 
     <div className="hero-buttons">
@@ -325,13 +325,15 @@ const envoyerContact = async (event) => {
     <p>
       Je suis MAHATRANGA Patrick, étudiant en deuxième année
       (L2), parcours Informatique de Gestion (IG), à l'École
-      Nationale d'Informatique (ENI) de Fianarantsoa.
+      Nationale d'Informatique (ENI) de l'Université de Fianarantsoa.
     </p>
 
     <p>
-      Passionné par les technologies informatiques, je souhaite
-      développer mes compétences et me spécialiser dans
-      l'administration des réseaux et des systèmes informatiques.
+      Passionné par les technologies informatiques, je m'intéresse
+      particulièrement à l'administration des réseaux et des
+      systèmes informatiques, à Windows Server, Linux, la
+      virtualisation et la cybersécurité. Je développe également
+      mes compétences en création d'applications et de sites web.
     </p>
   </div>
 </section>
@@ -432,7 +434,7 @@ const envoyerContact = async (event) => {
     <h3>École Nationale d'Informatique (ENI)</h3>
 
     <p>
-      Université de Toliara
+      Université de Fianarantsoa
     </p>
 
     <p>
