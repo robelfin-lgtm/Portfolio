@@ -2187,3 +2187,116 @@
     flex-direction: column;
   }
 }
+
+
+/* PHOTO DE PROFIL — ADMIN */
+.admin-profile-section {
+  margin-top: 28px;
+}
+
+.admin-profile-content {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 22px;
+}
+
+.admin-profile-preview {
+  width: 170px;
+  height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: var(--admin-card, #172033);
+}
+
+.admin-profile-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-profile-empty {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.admin-profile-empty strong {
+  font-size: 38px;
+  color: var(--admin-text);
+}
+
+.admin-profile-form {
+  display: flex;
+  flex: 1;
+  min-width: 240px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-profile-form label {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.admin-profile-form input[type="file"] {
+  max-width: 100%;
+  color: var(--admin-muted);
+}
+
+.admin-profile-form small {
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.admin-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.admin-profile-actions button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--admin-primary, #2563eb);
+  color: white;
+  cursor: pointer;
+}
+
+.admin-profile-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-profile-actions .admin-profile-delete {
+  border: 1px solid var(--admin-border);
+  background: transparent;
+  color: #e87979;
+}
+
+.admin-profile-success {
+  margin-top: 15px;
+  padding: 11px 14px;
+  border: 1px solid #23865b;
+  border-radius: 7px;
+  color: #38a879;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .admin-profile-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

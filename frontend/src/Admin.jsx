@@ -39,6 +39,13 @@ const [pageCourante, setPageCourante] = useState(1);
     description: "",
     technologies: "",
   });
+
+  // PHOTO DE PROFIL — ADMIN
+  const [photoProfil, setPhotoProfil] = useState("");
+  const [imageProfil, setImageProfil] = useState(null);
+  const [chargementPhotoProfil, setChargementPhotoProfil] = useState(false);
+  const [photoProfilMessage, setPhotoProfilMessage] = useState("");
+  const [photoProfilErreur, setPhotoProfilErreur] = useState("");
 const messagesParPage = 10;
 const messagesFiltres = messages.filter((message) => {
   const terme = recherche.toLowerCase().trim();
@@ -384,14 +391,17 @@ useEffect(() => {
   }, [token]);
 
     useEffect(() => {
-    if (token) chargerProjets();
+    if (token) {
+      chargerProjets();
+      chargerPhotoProfil();
+    }
   }, [token]);
 
   // Détection automatique de la section visible dans le tableau de bord
   useEffect(() => {
     if (!token) return;
 
-    const sections = document.querySelectorAll("#dashboard, #messages, #projets");
+    const sections = document.querySelectorAll("#dashboard, #messages, #projets, #profil");
     if (!sections.length) return;
 
     const observateur = new IntersectionObserver(
@@ -524,6 +534,101 @@ useEffect(() => {
     });
   }
 
+
+  // PHOTO DE PROFIL — ADMIN
+  async function chargerPhotoProfil() {
+    try {
+      const response = await fetch(`${API}/api/profil/photo`);
+
+      if (response.ok) {
+        setPhotoProfil(`${API}/api/profil/photo?t=${Date.now()}`);
+      } else if (response.status === 404) {
+        setPhotoProfil("");
+      } else {
+        throw new Error("Impossible de charger la photo de profil.");
+      }
+    } catch (error) {
+      setPhotoProfilErreur(error.message || "Erreur de chargement de la photo.");
+    }
+  }
+
+  async function enregistrerPhotoProfil(event) {
+    event.preventDefault();
+    setPhotoProfilErreur("");
+    setPhotoProfilMessage("");
+
+    if (!imageProfil) {
+      setPhotoProfilErreur("Veuillez sélectionner une image.");
+      return;
+    }
+
+    if (imageProfil.size > 5 * 1024 * 1024) {
+      setPhotoProfilErreur("La photo ne doit pas dépasser 5 Mo.");
+      return;
+    }
+
+    const formulaire = new FormData();
+    formulaire.append("image", imageProfil);
+
+    setChargementPhotoProfil(true);
+
+    try {
+      const response = await fetch(`${API}/api/admin/profil/photo`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formulaire,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Enregistrement impossible.");
+      }
+
+      setImageProfil(null);
+      setPhotoProfil(`${API}/api/profil/photo?t=${Date.now()}`);
+      setPhotoProfilMessage(data.message || "Photo de profil enregistrée.");
+    } catch (error) {
+      setPhotoProfilErreur(error.message || "Erreur lors de l'enregistrement.");
+    } finally {
+      setChargementPhotoProfil(false);
+    }
+  }
+
+  async function supprimerPhotoProfil() {
+    if (!window.confirm("Voulez-vous vraiment supprimer la photo de profil ?")) {
+      return;
+    }
+
+    setPhotoProfilErreur("");
+    setPhotoProfilMessage("");
+    setChargementPhotoProfil(true);
+
+    try {
+      const response = await fetch(`${API}/api/admin/profil/photo`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Suppression impossible.");
+      }
+
+      setPhotoProfil("");
+      setImageProfil(null);
+      setPhotoProfilMessage(data.message || "Photo de profil supprimée.");
+    } catch (error) {
+      setPhotoProfilErreur(error.message || "Erreur lors de la suppression.");
+    } finally {
+      setChargementPhotoProfil(false);
+    }
+  }
 
   async function chargerProjets() {
     setChargementProjets(true);
@@ -763,6 +868,9 @@ useEffect(() => {
         </a>
         <a href="#projets" className={`admin-menu-link ${sectionActive === "projets" ? "active" : ""}`}>
           <span>▣</span> Mes projets
+        </a>
+        <a href="#profil" className={`admin-menu-link ${sectionActive === "profil" ? "active" : ""}`}>
+          <span>▧</span> Photo de profil
         </a>
 
         <div className="admin-sidebar-bottom">
@@ -1295,6 +1403,74 @@ useEffect(() => {
             ))}
           </div>
         )}
+      </section>
+
+      <section id="profil" className="admin-projects-section admin-profile-section">
+        <div className="admin-projects-heading">
+          <div>
+            <span className="admin-eyebrow">IDENTITÉ DU PORTFOLIO</span>
+            <h2>Photo de profil</h2>
+            <p>Gérez la photo affichée sur la page d'accueil de votre portfolio.</p>
+          </div>
+        </div>
+
+        {photoProfilMessage && (
+          <div className="admin-profile-success">{photoProfilMessage}</div>
+        )}
+
+        {photoProfilErreur && (
+          <div className="admin-error admin-notice">{photoProfilErreur}</div>
+        )}
+
+        <div className="admin-profile-content">
+          <div className="admin-profile-preview">
+            {photoProfil ? (
+              <img src={photoProfil} alt="Photo de profil actuelle" />
+            ) : (
+              <div className="admin-profile-empty">
+                <strong>MP</strong>
+                <span>Aucune photo enregistrée</span>
+              </div>
+            )}
+          </div>
+
+          <form className="admin-profile-form" onSubmit={enregistrerPhotoProfil}>
+            <label htmlFor="photo-profil">Choisir une photo</label>
+            <input
+              id="photo-profil"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={(event) => {
+                setImageProfil(event.target.files?.[0] || null);
+                setPhotoProfilErreur("");
+                setPhotoProfilMessage("");
+              }}
+            />
+
+            {imageProfil && (
+              <small>Fichier sélectionné : {imageProfil.name}</small>
+            )}
+
+            <small>Formats acceptés : JPG, PNG, WEBP ou GIF. Taille maximale : 5 Mo.</small>
+
+            <div className="admin-profile-actions">
+              <button type="submit" disabled={chargementPhotoProfil || !imageProfil}>
+                {chargementPhotoProfil ? "Enregistrement..." : photoProfil ? "Remplacer la photo" : "Enregistrer la photo"}
+              </button>
+
+              {photoProfil && (
+                <button
+                  type="button"
+                  className="admin-profile-delete"
+                  onClick={supprimerPhotoProfil}
+                  disabled={chargementPhotoProfil}
+                >
+                  Supprimer la photo
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
       </section>
 
       {messageActif && (

@@ -11,7 +11,7 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Depends, Request, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, Depends, Request, UploadFile, File, Form, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.staticfiles import StaticFiles
@@ -222,6 +222,106 @@ def formater_projet(ligne, connexion):
             }
             for image in images
         ]
+    }
+
+
+
+
+# PHOTO DE PROFIL — STOCKAGE POSTGRESQL
+TAILLE_MAX_PHOTO_PROFIL = 5 * 1024 * 1024
+
+FORMATS_PHOTO_PROFIL = {
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+}
+
+
+def assurer_table_photo_profil():
+    with obtenir_connexion() as connexion:
+        connexion.execute("""
+            CREATE TABLE IF NOT EXISTS profil_photo (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                contenu BYTEA NOT NULL,
+                type_mime TEXT NOT NULL,
+                modifie_le TIMESTAMPTZ DEFAULT NOW()
+            )
+        """)
+
+
+@app.get("/api/profil/photo")
+def obtenir_photo_profil():
+    assurer_table_photo_profil()
+
+    with obtenir_connexion() as connexion:
+        photo = connexion.execute(
+            "SELECT contenu, type_mime FROM profil_photo WHERE id = 1"
+        ).fetchone()
+
+    if not photo:
+        raise HTTPException(status_code=404, detail="Aucune photo de profil.")
+
+    return Response(
+        content=bytes(photo["contenu"]),
+        media_type=photo["type_mime"],
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.post("/api/admin/profil/photo")
+async def enregistrer_photo_profil(
+    image: UploadFile = File(...),
+    admin: str = Depends(verifier_admin),
+):
+    if image.content_type not in FORMATS_PHOTO_PROFIL:
+        raise HTTPException(
+            status_code=400,
+            detail="Format refusé. Utilisez JPG, PNG, WEBP ou GIF.",
+        )
+
+    contenu = await image.read(TAILLE_MAX_PHOTO_PROFIL + 1)
+
+    if not contenu:
+        raise HTTPException(status_code=400, detail="Le fichier est vide.")
+
+    if len(contenu) > TAILLE_MAX_PHOTO_PROFIL:
+        raise HTTPException(
+            status_code=400,
+            detail="La photo ne doit pas dépasser 5 Mo.",
+        )
+
+    assurer_table_photo_profil()
+
+    with obtenir_connexion() as connexion:
+        connexion.execute(
+            """
+            INSERT INTO profil_photo (id, contenu, type_mime, modifie_le)
+            VALUES (1, %s, %s, NOW())
+            ON CONFLICT (id) DO UPDATE SET
+                contenu = EXCLUDED.contenu,
+                type_mime = EXCLUDED.type_mime,
+                modifie_le = NOW()
+            """,
+            (contenu, image.content_type),
+        )
+
+    return {
+        "statut": "success",
+        "message": "Photo de profil enregistrée.",
+    }
+
+
+@app.delete("/api/admin/profil/photo")
+def supprimer_photo_profil(admin: str = Depends(verifier_admin)):
+    assurer_table_photo_profil()
+
+    with obtenir_connexion() as connexion:
+        connexion.execute("DELETE FROM profil_photo WHERE id = 1")
+
+    return {
+        "statut": "success",
+        "message": "Photo de profil supprimée.",
     }
 
 

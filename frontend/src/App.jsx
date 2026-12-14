@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./App.css";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -67,14 +67,13 @@ const competences = [
 
 function App() {
   const [projets, setProjets] = useState(projetsInitiaux);
-  const [photo, setPhoto] = useState("");
+  const [photo, setPhoto] = useState(`${API}/api/profil/photo`);
 const [nom, setNom] = useState("");
 const [email, setEmail] = useState("");
 const [sujet, setSujet] = useState("");
 const [message, setMessage] = useState("");
 const [envoi, setEnvoi] = useState(false);
 const [retour, setRetour] = useState("");
-  const inputPhoto = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -106,16 +105,6 @@ const [retour, setRetour] = useState("");
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    const photoEnregistree = localStorage.getItem(
-      "patrick-portfolio-photo"
-    );
-
-    if (photoEnregistree) {
-      setPhoto(photoEnregistree);
-    }
-  }, []);
-
 useEffect(() => {
   const sections = document.querySelectorAll(
     "main > section"
@@ -143,41 +132,6 @@ useEffect(() => {
   return () => observer.disconnect();
 }, []);
 
-  const importerPhoto = (event) => {
-    const fichier = event.target.files[0];
-    if (!fichier) return;
-
-    if (!fichier.type.startsWith("image/")) {
-      alert("Veuillez sélectionner une image.");
-      return;
-    }
-
-    if (fichier.size > 2 * 1024 * 1024) {
-      alert("La photo ne doit pas dépasser 2 Mo.");
-      return;
-    }
-
-    const lecteur = new FileReader();
-
-    lecteur.onload = () => {
-      try {
-        localStorage.setItem(
-          "patrick-portfolio-photo",
-          lecteur.result
-        );
-        setPhoto(lecteur.result);
-      } catch {
-        alert("Impossible d'enregistrer cette photo. Essayez une image plus petite.");
-      }
-    };
-
-    lecteur.readAsDataURL(fichier);
-  };
-
-  const supprimerPhoto = () => {
-    localStorage.removeItem("patrick-portfolio-photo");
-    setPhoto("");
-  };
 const envoyerContact = async (event) => {
   event.preventDefault();
   setEnvoi(true);
@@ -273,44 +227,19 @@ const envoyerContact = async (event) => {
 
   <div className="hero-image">
     <div className="photo-frame">
-
       {photo ? (
         <img
           src={photo}
           alt="Photo de MAHATRANGA Patrick"
+          onError={() => setPhoto("")}
         />
       ) : (
         <div className="photo-placeholder">
           <strong>MAHATRANGA Patrick</strong>
-          <span>Importer votre photo</span>
+          <span>Photo de profil</span>
         </div>
       )}
-
     </div>
-
-    <input
-      type="file"
-      accept="image/*"
-      ref={inputPhoto}
-      onChange={importerPhoto}
-      hidden
-    />
-
-    <button
-      className="photo-button"
-      onClick={() => inputPhoto.current?.click()}
-    >
-      Importer ma photo
-    </button>
-
-    {photo && (
-      <button
-        className="photo-delete"
-        onClick={supprimerPhoto}
-      >
-        Supprimer la photo
-      </button>
-    )}
 
   </div>
 </section>
